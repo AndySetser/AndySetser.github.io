@@ -366,208 +366,248 @@ library(bea.R)
 
 # Farmland rent from USDA
 nassqs_auth(key = "YOUR_NASS_KEY")
-
-slv_counties <- c("ALAMOSA", "SAGUACHE", "COSTILLA", "CONEJOS", "MINERAL", "RIO GRANDE")
-slv_counties_titlecase <- c("Alamosa", "Saguache", "Costilla", "Conejos", "Mineral", "Rio Grande")
-
-rent_items <- nassqs_param_values("short_desc", commodity_desc = "RENT", state_alpha = "CO")
-rent_items <- rent_items[grepl("IRRIGATED", rent_items) & !grepl("NON-IRRIGATED", rent_items)]
-rent_data <- nassqs(short_desc = rent_items, agg_level_desc = "COUNTY", state_alpha = "CO", year = "2023")
-
-slv_rent <- rent_data |> filter(county_name %in% slv_counties) |> select(county_name, Value, `CV (%)`)
+slv_counties &lt;- c("ALAMOSA", "SAGUACHE", "COSTILLA", "CONEJOS", "MINERAL", "RIO GRANDE")
+slv_counties_titlecase &lt;- c("Alamosa", "Saguache", "Costilla", "Conejos", "Mineral", "Rio Grande")
+rent_items &lt;- nassqs_param_values("short_desc", commodity_desc = "RENT", state_alpha = "CO")
+rent_items &lt;- rent_items[grepl("IRRIGATED", rent_items) &amp; !grepl("NON-IRRIGATED", rent_items)]
+rent_data &lt;- nassqs(short_desc = rent_items, agg_level_desc = "COUNTY", state_alpha = "CO", year = "2023")
+slv_rent &lt;- rent_data |&gt; filter(county_name %in% slv_counties) |&gt; select(county_name, Value, `CV (%)`)
 saveRDS(slv_rent, "Slv_irrigated_rent_2023.rds")
 
 # Conservation program rates from USDA
-crp_data <- read_excel("CRP_2023_County_Average_SRRs.xlsx")
-crp_slv <- crp_data |> filter(STATE == "Colorado", COUNTY %in% slv_counties_titlecase) |> select(COUNTY, `2023 County Average Rate*`)
+crp_data &lt;- read_excel("CRP_2023_County_Average_SRRs.xlsx")
+crp_slv &lt;- crp_data |&gt; filter(STATE == "Colorado", COUNTY %in% slv_counties_titlecase) |&gt; select(COUNTY, `2023 County Average Rate*`)
 saveRDS(crp_slv, "crp_slv_2023.rds")
 
 # Compare farm rent, conservation rates, and solar lease estimates
-land_values <- slv_rent |> mutate(Value = as.numeric(Value), county = county_name) |> select(county, cash_rent = Value) |> left_join( crp_slv |> mutate(county = toupper(COUNTY)) |> select(county, crp_rate = `2023 County Average Rate*`), by = "county" ) |> mutate(solar_lease_low = 500, solar_lease_mid = 750, solar_lease_high = 1000)
+land_values &lt;- slv_rent |&gt; mutate(Value = as.numeric(Value), county = county_name) |&gt; select(county, cash_rent = Value)
+crp_clean &lt;- crp_slv |&gt; mutate(county = toupper(COUNTY)) |&gt; select(county, crp_rate = `2023 County Average Rate*`)
+land_values &lt;- left_join(land_values, crp_clean, by = "county")
+land_values$solar_lease_low &lt;- 500
+land_values$solar_lease_mid &lt;- 750
+land_values$solar_lease_high &lt;- 1000
 saveRDS(land_values, "land_value_comparison.rds")
 
 # Solar resources from NREL
-county_coords <- tibble::tribble( ~county, ~lat, ~lon, "ALAMOSA", 37.4695, -105.8700, "CONEJOS", 37.1256, -106.0900, "COSTILLA", 37.2975, -105.4550, "RIO GRANDE", 37.5586, -106.1350, "SAGUACHE", 38.0850, -106.1720 )
+county_coords &lt;- data.frame(county = c("ALAMOSA", "CONEJOS", "COSTILLA", "RIO GRANDE", "SAGUACHE"), lat = c(37.4695, 37.1256, 37.2975, 37.5586, 38.0850), lon = c(-105.8700, -106.0900, -105.4550, -106.1350, -106.1720))
+nrel_key &lt;- "YOUR_NREL_KEY"
 
-nrel_key <- "YOUR_NREL_KEY"
-get_solar <- function(lat, lon) { url <- paste0("https://developer.nrel.gov/api/solar/solar_resource/v1.json?api_key=", nrel_key, "&lat=", lat, "&lon=", lon) data <- content(GET(url)) tibble::tibble(lat = lat, lon = lon, avg_dni = data$outputs$avg_dni$annual, avg_ghi = data$outputs$avg_ghi$annual, avg_lat_tilt = data$outputs$avg_lat_tilt$annual) }
+get_solar &lt;- function(lat, lon) {
+  url &lt;- paste0("https://developer.nrel.gov/api/solar/solar_resource/v1.json?api_key=", nrel_key, "&amp;lat=", lat, "&amp;lon=", lon)
+  data &lt;- content(GET(url))
+  data.frame(lat = lat, lon = lon, avg_dni = data$outputs$avg_dni$annual, avg_ghi = data$outputs$avg_ghi$annual, avg_lat_tilt = data$outputs$avg_lat_tilt$annual)
+}
 
-solar_data <- purrr::map2_dfr(county_coords$lat, county_coords$lon, get_solar)
-solar_data <- bind_cols(county = county_coords$county, solar_data)
+solar_data &lt;- data.frame()
+for (i in 1:nrow(county_coords)) {
+  solar_data &lt;- rbind(solar_data, get_solar(county_coords$lat[i], county_coords$lon[i]))
+}
+solar_data$county &lt;- county_coords$county
 saveRDS(solar_data, "solar_resource_slv.rds")
 
 # Solar projects in the grid connection queue
-queue_data <- read_excel("LBNL_Ix_Queue_Data_File_thru2025.xlsx", sheet = "03. Complete Queue Data", skip = 1)
-queue_slv <- queue_data |> filter(state == "CO", county %in% slv_counties_titlecase)
+queue_data &lt;- read_excel("LBNL_Ix_Queue_Data_File_thru2025.xlsx", sheet = "03. Complete Queue Data", skip = 1)
+queue_slv &lt;- queue_data |&gt; filter(state == "CO", county %in% slv_counties_titlecase)
 saveRDS(queue_slv, "queue_slv_2025.rds")
 
 # Cost per mile from three Colorado power line projects
-projects <- tibble::tribble( ~project, ~cost_millions, ~miles, "Big Sandy-Badger Creek 230kV", 65.6, 80, "Burlington-Lamar 230kV", 89.0, 112, "Boone-Huckleberry 230kV", 37.3, 31 ) |> mutate(cost_per_mile = cost_millions / miles)
-
-terrain_low <- 1.2
-terrain_high <- 1.5
-cost_per_mile_low <- min(projects$cost_per_mile) * terrain_low
-cost_per_mile_mid <- mean(projects$cost_per_mile) * ((terrain_low + terrain_high) / 2)
-cost_per_mile_high <- max(projects$cost_per_mile) * terrain_high
+projects &lt;- data.frame(project = c("Big Sandy-Badger Creek 230kV", "Burlington-Lamar 230kV", "Boone-Huckleberry 230kV"), cost_millions = c(65.6, 89.0, 37.3), miles = c(80, 112, 31))
+projects$cost_per_mile &lt;- projects$cost_millions / projects$miles
+terrain_low &lt;- 1.2
+terrain_high &lt;- 1.5
+cost_per_mile_low &lt;- min(projects$cost_per_mile) * terrain_low
+cost_per_mile_mid &lt;- mean(projects$cost_per_mile) * ((terrain_low + terrain_high) / 2)
+cost_per_mile_high &lt;- max(projects$cost_per_mile) * terrain_high
 saveRDS(list(low = cost_per_mile_low, mid = cost_per_mile_mid, high = cost_per_mile_high), "transmission_cost_per_mile.rds")
 
 # Compare the two possible routes
-routes <- tibble::tribble( ~route, ~miles, ~source, ~endpoint_note, "Pueblo/La Veta Pass", 136, "confirmed - 2009 Xcel/Tri-State CPCN filing", "New corridor; connects through Calumet Substation to the existing Comanche Substation in Pueblo, a major hub feeding the Front Range grid", "Poncha Pass", 70, "estimated - Alamosa to Salida road distance", "Ties into the existing Poncha Springs Substation, already in service since the 1980s" )
-
-route_costs <- routes |> mutate(cost_low = miles * cost_per_mile_low, cost_mid = miles * cost_per_mile_mid, cost_high = miles * cost_per_mile_high)
+routes &lt;- data.frame(route = c("Pueblo/La Veta Pass", "Poncha Pass"), miles = c(136, 70), source = c("confirmed - 2009 Xcel/Tri-State CPCN filing", "estimated - Alamosa to Salida road distance"), endpoint_note = c("New corridor; connects through Calumet Substation to the existing Comanche Substation in Pueblo, a major hub feeding the Front Range grid", "Ties into the existing Poncha Springs Substation, already in service since the 1980s"))
+route_costs &lt;- routes |&gt; mutate(cost_low = miles * cost_per_mile_low, cost_mid = miles * cost_per_mile_mid, cost_high = miles * cost_per_mile_high)
 saveRDS(route_costs, "route_cost_estimate.rds")
 saveRDS(routes, "route_mileage.rds")
 
 # Current power outage data from EIA
-reliability_data <- read_excel("Reliability_2024.xlsx", sheet = "Reliability_States", skip = 2)
-reliability_slv <- reliability_data |> filter(State == "CO", grepl("Xcel|Public Service|San Luis Valley", `Utility Name`, ignore.case = TRUE)) |> select(utility_name = `Utility Name`, state = State, saidi_minutes = `SAIDI (minutes per year)...6`, saifi_freq = `SAIFI (times per year)...7`, caidi_minutes = `CAIDI (minutes per interruption)...8`)
+reliability_data &lt;- read_excel("Reliability_2024.xlsx", sheet = "Reliability_States", skip = 2)
+reliability_slv &lt;- reliability_data |&gt; filter(State == "CO", grepl("Xcel|Public Service|San Luis Valley", `Utility Name`, ignore.case = TRUE)) |&gt; select(utility_name = `Utility Name`, state = State, saidi_minutes = `SAIDI (minutes per year)...6`, saifi_freq = `SAIFI (times per year)...7`, caidi_minutes = `CAIDI (minutes per interruption)...8`)
 saveRDS(reliability_slv, "reliability_slv_2024.rds")
 
 # County income data from BEA
-bea_key <- "YOUR_BEA_KEY"
-slv_fips <- c("08003", "08021", "08023", "08079", "08105", "08109")
-bea_data <- beaGet(list(UserID = bea_key, Method = "GetData", datasetname = "Regional", TableName = "CAINC1", LineCode = "3", GeoFIPS = "COUNTY", Year = "LAST10", ResultFormat = "json"), asWide = FALSE)
-bea_slv <- bea_data |> filter(GeoFips %in% slv_fips) |> select(GeoName, TimePeriod, DataValue)
+bea_key &lt;- "YOUR_BEA_KEY"
+slv_fips &lt;- c("08003", "08021", "08023", "08079", "08105", "08109")
+bea_data &lt;- beaGet(list(UserID = bea_key, Method = "GetData", datasetname = "Regional", TableName = "CAINC1", LineCode = "3", GeoFIPS = "COUNTY", Year = "LAST10", ResultFormat = "json"), asWide = FALSE)
+bea_slv &lt;- bea_data |&gt; filter(GeoFips %in% slv_fips) |&gt; select(GeoName, TimePeriod, DataValue)
 saveRDS(bea_slv, "bea_percapita_slv_2015_2024.rds")
 
 # Jobs estimated by NREL's JEDI model (run separately in Excel)
-jedi_laveta <- tibble::tibble(route = "Pueblo/La Veta Pass", total_project_cost = 177823929, construction_jobs_total = 851, dollar_year = 2015)
-jedi_poncha <- tibble::tibble(route = "Poncha Pass", total_project_cost = 97385265, construction_jobs_total = 447, dollar_year = 2015)
-jedi_solar <- tibble::tibble(system_mw = 794, total_project_cost = 881340000, construction_jobs_total = 4042.7, dollar_year = 2026)
-jedi_lines <- bind_rows(jedi_laveta, jedi_poncha)
+jedi_laveta &lt;- data.frame(route = "Pueblo/La Veta Pass", total_project_cost = 177823929, construction_jobs_total = 851, dollar_year = 2015)
+jedi_poncha &lt;- data.frame(route = "Poncha Pass", total_project_cost = 97385265, construction_jobs_total = 447, dollar_year = 2015)
+jedi_solar &lt;- data.frame(system_mw = 794, total_project_cost = 881340000, construction_jobs_total = 4042.7, dollar_year = 2026)
+jedi_lines &lt;- bind_rows(jedi_laveta, jedi_poncha)
 saveRDS(jedi_lines, "jedi_transmission_combined.rds")
 saveRDS(jedi_solar, "jedi_solar_794mw.rds")
 
 # Current Valley power transfer capacity
-current_capacity <- 94.5
-saveRDS(current_capacity, "current_transfer_capacity_mw.rds")
-# CPI data used to put dollar amounts in 2026 dollars
-cpi <- tibble::tribble( ~year, ~cpi, 2015, 236.7, 2016, 238.3, 2017, 242.7, 2018, 248.1, 2019, 253.3, 2020, 257.2, 2021, 263.2, 2022, 282.0, 2023, 299.7, 2024, 309.6, 2025, 317.7, 2026, 327.7 )
-saveRDS(cpi, "cpi_index.rds")
+current_capacity &lt;- 94.5
+saveRDS(current_capacity, "current_transfer_capacity_mw.rds")</pre>
+    </div>
 
-base_cpi <- cpi |> filter(year == 2026) |> pull(cpi)
+    <div id="tab02" class="code-panel">
+<pre># CPI data used to put dollar amounts in 2026 dollars
+cpi &lt;- data.frame(year = 2015:2026, cpi = c(236.7, 238.3, 242.7, 248.1, 253.3, 257.2, 263.2, 282.0, 299.7, 309.6, 317.7, 327.7))
+saveRDS(cpi, "cpi_index.rds")
+base_cpi &lt;- cpi$cpi[cpi$year == 2026]
 
 # Convert an amount from one year to 2026 dollars
-to_2026 <- function(value, source_year) { year_cpi <- cpi |> filter(year == source_year) |> pull(cpi) value * (base_cpi / year_cpi) }
+to_2026 &lt;- function(value, source_year) {
+  year_cpi &lt;- cpi$cpi[cpi$year == source_year]
+  value * (base_cpi / year_cpi)
+}
 
 # Convert the project costs and income data
-jedi_lines <- jedi_lines |> mutate(cost_2026 = to_2026(total_project_cost, 2015))
+jedi_lines$cost_2026 &lt;- to_2026(jedi_lines$total_project_cost, 2015)
 saveRDS(jedi_lines, "jedi_transmission_combined.rds")
 
-land_values <- land_values |> mutate(cash_rent_2026 = to_2026(cash_rent, 2023), crp_rate_2026 = to_2026(crp_rate, 2023))
+land_values$cash_rent_2026 &lt;- to_2026(land_values$cash_rent, 2023)
+land_values$crp_rate_2026 &lt;- to_2026(land_values$crp_rate, 2023)
 saveRDS(land_values, "land_value_comparison.rds")
 
-bea_slv <- bea_slv |> mutate(TimePeriod = as.numeric(TimePeriod), DataValue_2026 = as.numeric(mapply(to_2026, DataValue, TimePeriod)))
+bea_slv$TimePeriod &lt;- as.numeric(bea_slv$TimePeriod)
+bea_slv$DataValue_2026 &lt;- as.numeric(mapply(to_2026, bea_slv$DataValue, bea_slv$TimePeriod))
 saveRDS(bea_slv, "bea_percapita_slv_2015_2024.rds")
 
 # Annual cost of power outages
-voll_slvrec <- tibble::tibble(utility = "SLVREC", total_annual_outage_cost = 38358385.79, dollar_year = 2025)
-voll_xcel <- tibble::tibble(utility = "Xcel/Public Service Co", total_annual_outage_cost = 21460618.62, dollar_year = 2025)
-voll <- bind_rows(voll_slvrec, voll_xcel)
-
-voll_total <- sum(voll$total_annual_outage_cost)
-voll_total_2026 <- to_2026(voll_total, 2025)
+voll_slvrec &lt;- data.frame(utility = "SLVREC", total_annual_outage_cost = 38358385.79, dollar_year = 2025)
+voll_xcel &lt;- data.frame(utility = "Xcel/Public Service Co", total_annual_outage_cost = 21460618.62, dollar_year = 2025)
+voll &lt;- bind_rows(voll_slvrec, voll_xcel)
+voll_total &lt;- sum(voll$total_annual_outage_cost)
+voll_total_2026 &lt;- to_2026(voll_total, 2025)
 saveRDS(voll, "voll_combined.rds")
-saveRDS(voll_total_2026, "voll_valley_total_2026.rds")
-# Main assumptions
-discount_rate <- 0.031
-high_discount_rate <- 0.07
-years <- 30
+saveRDS(voll_total_2026, "voll_valley_total_2026.rds")</pre>
+    </div>
+
+    <div id="tab03" class="code-panel">
+<pre># Main assumptions
+discount_rate &lt;- 0.031
+high_discount_rate &lt;- 0.07
+years &lt;- 30
 
 # Construction timeline
-realistic_build <- 9
-fast_build <- 5
-solar_delay <- 2
+realistic_build &lt;- 9
+fast_build &lt;- 5
+solar_delay &lt;- 2
 
-make_timeline <- function(build_year) { tibble::tibble( year = 1:years, line_running = year >= build_year, solar_running = year >= (build_year + solar_delay) ) }
+make_timeline &lt;- function(build_year) {
+  data.frame(year = 1:years, line_running = (1:years) &gt;= build_year, solar_running = (1:years) &gt;= (build_year + solar_delay))
+}
 
-timeline_realistic <- make_timeline(realistic_build)
-timeline_fast <- make_timeline(fast_build)
+timeline_realistic &lt;- make_timeline(realistic_build)
+timeline_fast &lt;- make_timeline(fast_build)
 
 # Land rent and solar acreage
-acres_per_mw <- 4.2
-solar_acres <- 794 * acres_per_mw
-avg_farm_rent <- mean(land_values$cash_rent_2026, na.rm = TRUE)
-solar_rent <- 750
+acres_per_mw &lt;- 4.2
+solar_acres &lt;- 794 * acres_per_mw
+avg_farm_rent &lt;- mean(land_values$cash_rent_2026, na.rm = TRUE)
+solar_rent &lt;- 750
 
 # Extra yearly income from leasing land for solar
-yearly_land_gain <- (solar_rent - avg_farm_rent) * solar_acres
+yearly_land_gain &lt;- (solar_rent - avg_farm_rent) * solar_acres
 
 # Yearly savings if the new line reduces outages
-yearly_outage_cost <- voll_total_2026
+yearly_outage_cost &lt;- voll_total_2026
 
 # Cost to build each route
-poncha_cost <- jedi_lines |> filter(route == "Poncha Pass") |> pull(cost_2026)
-laveta_cost <- jedi_lines |> filter(route == "Pueblo/La Veta Pass") |> pull(cost_2026)
+poncha_cost &lt;- jedi_lines$cost_2026[jedi_lines$route == "Poncha Pass"]
+laveta_cost &lt;- jedi_lines$cost_2026[jedi_lines$route == "Pueblo/La Veta Pass"]
 
 # Test three levels of outage reduction
-reduction_low <- 0.30
-reduction_mid <- 0.60
-reduction_high <- 0.90
+reduction_low &lt;- 0.30
+reduction_mid &lt;- 0.60
+reduction_high &lt;- 0.90
 
 # Calculate costs and benefits for each year
-make_cash_flow <- function(timeline, build_cost, build_year, reduction, rate) { timeline |> mutate( build_cost = if_else(year == build_year, build_cost, 0), outage_savings = if_else(line_running, yearly_outage_cost * reduction, 0), land_gain = if_else(solar_running, yearly_land_gain, 0), total_benefit = outage_savings + land_gain, net_benefit = total_benefit - build_cost, present_value = net_benefit / (1 + rate)^year, pv_cost = build_cost / (1 + rate)^year, pv_benefit = total_benefit / (1 + rate)^year ) )
-}
-# Net benefit over 30 years: Poncha route, realistic timeline
-npv_poncha_low <- sum(make_cash_flow(timeline_realistic, poncha_cost, realistic_build, reduction_low, discount_rate)$present_value)
-npv_poncha_mid <- sum(make_cash_flow(timeline_realistic, poncha_cost, realistic_build, reduction_mid, discount_rate)$present_value)
-npv_poncha_high <- sum(make_cash_flow(timeline_realistic, poncha_cost, realistic_build, reduction_high, discount_rate)$present_value)
+make_cash_flow &lt;- function(timeline, build_cost, build_year, reduction, rate) {
+  timeline$build_cost &lt;- ifelse(timeline$year == build_year, build_cost, 0)
+  timeline$outage_savings &lt;- ifelse(timeline$line_running, yearly_outage_cost * reduction, 0)
+  timeline$land_gain &lt;- ifelse(timeline$solar_running, yearly_land_gain, 0)
+  timeline$total_benefit &lt;- timeline$outage_savings + timeline$land_gain
+  timeline$net_benefit &lt;- timeline$total_benefit - timeline$build_cost
+  timeline$present_value &lt;- timeline$net_benefit / (1 + rate)^timeline$year
+  timeline$pv_cost &lt;- timeline$build_cost / (1 + rate)^timeline$year
+  timeline$pv_benefit &lt;- timeline$total_benefit / (1 + rate)^timeline$year
+  return(timeline)
+}</pre>
+    </div>
+
+    <div id="tab04" class="code-panel">
+<pre># Net benefit over 30 years: Poncha route, realistic timeline
+npv_poncha_low &lt;- sum(make_cash_flow(timeline_realistic, poncha_cost, realistic_build, reduction_low, discount_rate)$present_value)
+npv_poncha_mid &lt;- sum(make_cash_flow(timeline_realistic, poncha_cost, realistic_build, reduction_mid, discount_rate)$present_value)
+npv_poncha_high &lt;- sum(make_cash_flow(timeline_realistic, poncha_cost, realistic_build, reduction_high, discount_rate)$present_value)
 
 # Net benefit over 30 years: La Veta route, realistic timeline
-npv_laveta_low <- sum(make_cash_flow(timeline_realistic, laveta_cost, realistic_build, reduction_low, discount_rate)$present_value)
-npv_laveta_mid <- sum(make_cash_flow(timeline_realistic, laveta_cost, realistic_build, reduction_mid, discount_rate)$present_value)
-npv_laveta_high <- sum(make_cash_flow(timeline_realistic, laveta_cost, realistic_build, reduction_high, discount_rate)$present_value)
+npv_laveta_low &lt;- sum(make_cash_flow(timeline_realistic, laveta_cost, realistic_build, reduction_low, discount_rate)$present_value)
+npv_laveta_mid &lt;- sum(make_cash_flow(timeline_realistic, laveta_cost, realistic_build, reduction_mid, discount_rate)$present_value)
+npv_laveta_high &lt;- sum(make_cash_flow(timeline_realistic, laveta_cost, realistic_build, reduction_high, discount_rate)$present_value)
 
 # Net benefit using the faster construction timeline
-npv_poncha_fast_low <- sum(make_cash_flow(timeline_fast, poncha_cost, fast_build, reduction_low, discount_rate)$present_value)
-npv_poncha_fast_mid <- sum(make_cash_flow(timeline_fast, poncha_cost, fast_build, reduction_mid, discount_rate)$present_value)
-npv_poncha_fast_high <- sum(make_cash_flow(timeline_fast, poncha_cost, fast_build, reduction_high, discount_rate)$present_value)
-
-npv_laveta_fast_low <- sum(make_cash_flow(timeline_fast, laveta_cost, fast_build, reduction_low, discount_rate)$present_value)
-npv_laveta_fast_mid <- sum(make_cash_flow(timeline_fast, laveta_cost, fast_build, reduction_mid, discount_rate)$present_value)
-npv_laveta_fast_high <- sum(make_cash_flow(timeline_fast, laveta_cost, fast_build, reduction_high, discount_rate)$present_value)
+npv_poncha_fast_low &lt;- sum(make_cash_flow(timeline_fast, poncha_cost, fast_build, reduction_low, discount_rate)$present_value)
+npv_poncha_fast_mid &lt;- sum(make_cash_flow(timeline_fast, poncha_cost, fast_build, reduction_mid, discount_rate)$present_value)
+npv_poncha_fast_high &lt;- sum(make_cash_flow(timeline_fast, poncha_cost, fast_build, reduction_high, discount_rate)$present_value)
+npv_laveta_fast_low &lt;- sum(make_cash_flow(timeline_fast, laveta_cost, fast_build, reduction_low, discount_rate)$present_value)
+npv_laveta_fast_mid &lt;- sum(make_cash_flow(timeline_fast, laveta_cost, fast_build, reduction_mid, discount_rate)$present_value)
+npv_laveta_fast_high &lt;- sum(make_cash_flow(timeline_fast, laveta_cost, fast_build, reduction_high, discount_rate)$present_value)
 
 # Put all results in one table
-npv_summary <- tibble::tibble( route = rep(c("Poncha Pass", "Pueblo/La Veta Pass"), each = 6), timeline = rep(rep(c("Realistic (9-year build)", "Fast (5-year build)"), each = 3), 2), scenario = rep(c("Low", "Middle", "High"), 4), net_benefit = c( npv_poncha_low, npv_poncha_mid, npv_poncha_high, npv_poncha_fast_low, npv_poncha_fast_mid, npv_poncha_fast_high, npv_laveta_low, npv_laveta_mid, npv_laveta_high, npv_laveta_fast_low, npv_laveta_fast_mid, npv_laveta_fast_high ) )
+npv_summary &lt;- data.frame(route = rep(c("Poncha Pass", "Pueblo/La Veta Pass"), each = 6), timeline = rep(rep(c("Realistic (9-year build)", "Fast (5-year build)"), each = 3), 2), scenario = rep(c("Low", "Middle", "High"), 4), net_benefit = c(npv_poncha_low, npv_poncha_mid, npv_poncha_high, npv_poncha_fast_low, npv_poncha_fast_mid, npv_poncha_fast_high, npv_laveta_low, npv_laveta_mid, npv_laveta_high, npv_laveta_fast_low, npv_laveta_fast_mid, npv_laveta_fast_high))
 saveRDS(npv_summary, "npv_full_summary.rds")
-# Benefit-cost ratio for each route (middle scenario, realistic timeline)
-get_ratio <- function(timeline, build_cost, build_year, reduction, rate) { results <- make_cash_flow(timeline, build_cost, build_year, reduction, rate) tibble::tibble( pv_cost = sum(results$pv_cost), pv_benefit = sum(results$pv_benefit), benefit_cost_ratio = sum(results$pv_benefit) / sum(results$pv_cost) ) }
-
-poncha_ratio <- get_ratio(timeline_realistic, poncha_cost, realistic_build, reduction_mid, discount_rate)
-laveta_ratio <- get_ratio(timeline_realistic, laveta_cost, realistic_build, reduction_mid, discount_rate)
-
-ratio_summary <- bind_rows( poncha_ratio |> mutate(route = "Poncha Pass", .before = 1), laveta_ratio |> mutate(route = "Pueblo/La Veta Pass", .before = 1) )
-saveRDS(ratio_summary, "benefit_cost_ratio_summary.rds")
 
 # Check results using a higher discount rate
-npv_poncha_base <- sum(make_cash_flow(timeline_realistic, poncha_cost, realistic_build, reduction_mid, discount_rate)$present_value)
-npv_poncha_high_rate <- sum(make_cash_flow(timeline_realistic, poncha_cost, realistic_build, reduction_mid, high_discount_rate)$present_value)
-npv_laveta_base <- sum(make_cash_flow(timeline_realistic, laveta_cost, realistic_build, reduction_mid, discount_rate)$present_value)
-npv_laveta_high_rate <- sum(make_cash_flow(timeline_realistic, laveta_cost, realistic_build, reduction_mid, high_discount_rate)$present_value)
+npv_poncha_base &lt;- sum(make_cash_flow(timeline_realistic, poncha_cost, realistic_build, reduction_mid, discount_rate)$present_value)
+npv_poncha_high_rate &lt;- sum(make_cash_flow(timeline_realistic, poncha_cost, realistic_build, reduction_mid, high_discount_rate)$present_value)
+npv_laveta_base &lt;- sum(make_cash_flow(timeline_realistic, laveta_cost, realistic_build, reduction_mid, discount_rate)$present_value)
+npv_laveta_high_rate &lt;- sum(make_cash_flow(timeline_realistic, laveta_cost, realistic_build, reduction_mid, high_discount_rate)$present_value)
 
-discount_summary <- tibble::tibble( route = rep(c("Poncha Pass", "Pueblo/La Veta Pass"), each = 2), discount_rate = rep(c("Standard rate", "Higher rate"), 2), net_benefit = c(npv_poncha_base, npv_poncha_high_rate, npv_laveta_base, npv_laveta_high_rate) )
-saveRDS(discount_summary, "npv_discount_sensitivity.rds")
-library(ggplot2)
+discount_summary &lt;- data.frame(route = rep(c("Poncha Pass", "Pueblo/La Veta Pass"), each = 2), discount_rate = rep(c("Standard rate", "Higher rate"), 2), net_benefit = c(npv_poncha_base, npv_poncha_high_rate, npv_laveta_base, npv_laveta_high_rate))
+saveRDS(discount_summary, "npv_discount_sensitivity.rds")</pre>
+    </div>
+
+    <div id="tab05" class="code-panel">
+<pre># Benefit-cost ratio for each route (middle scenario, realistic timeline)
+get_ratio &lt;- function(timeline, build_cost, build_year, reduction, rate) {
+  results &lt;- make_cash_flow(timeline, build_cost, build_year, reduction, rate)
+  data.frame(pv_cost = sum(results$pv_cost), pv_benefit = sum(results$pv_benefit), benefit_cost_ratio = sum(results$pv_benefit) / sum(results$pv_cost))
+}
+
+poncha_ratio &lt;- get_ratio(timeline_realistic, poncha_cost, realistic_build, reduction_mid, discount_rate)
+laveta_ratio &lt;- get_ratio(timeline_realistic, laveta_cost, realistic_build, reduction_mid, discount_rate)
+poncha_ratio$route &lt;- "Poncha Pass"
+laveta_ratio$route &lt;- "Pueblo/La Veta Pass"
+ratio_summary &lt;- rbind(poncha_ratio, laveta_ratio)
+ratio_summary &lt;- ratio_summary[, c("route", "pv_cost", "pv_benefit", "benefit_cost_ratio")]
+saveRDS(ratio_summary, "benefit_cost_ratio_summary.rds")
+print(ratio_summary)</pre>
+    </div>
+
+    <div id="tab06" class="code-panel">
+<pre>library(ggplot2)
 library(tidyr)
 
 # Chart 1: net benefit for each route and scenario
-chart_npv <- ggplot(npv_summary, aes(x = scenario, y = net_benefit / 1e6, fill = route)) + geom_col(position = "dodge") + geom_hline(yintercept = 0, linetype = "dashed") + facet_wrap(~timeline) + labs( title = "Is a New Power Line Worth It?", subtitle = "Bars above zero show a net benefit", x = "Outage reduction", y = "Net benefit ($ millions)", fill = "Route" ) + theme_minimal()
+chart_npv &lt;- ggplot(npv_summary, aes(x = scenario, y = net_benefit / 1e6, fill = route)) + geom_col(position = "dodge") + geom_hline(yintercept = 0, linetype = "dashed") + facet_wrap(~timeline) + labs(title = "Is a New Power Line Worth It?", subtitle = "Bars above zero show a net benefit", x = "Outage reduction", y = "Net benefit ($ millions)", fill = "Route") + theme_minimal()
 ggsave("chart_1_headline_value.png", chart_npv, width = 9, height = 6, dpi = 300)
 
 # Chart 2: solar projects that left the queue
-queue_summary <- queue_slv |> filter(q_status == "withdrawn") |> mutate(period = ifelse(q_year <= 2011, "2008-2011", "2014-2024")) |> group_by(period) |> summarise(total_mw = sum(mw_1, na.rm = TRUE), projects = n())
-
-chart_queue <- ggplot(queue_summary, aes(x = period, y = total_mw, fill = period)) + geom_col(show.legend = FALSE) + geom_text(aes(label = paste0(round(total_mw), " MW, ", projects, " projects")), vjust = -0.3) + scale_y_continuous(expand = expansion(mult = c(0, 0.15))) + labs( title = "Solar Projects Withdrawn from the Queue", x = NULL, y = "Solar power (MW)" ) + theme_minimal()
+queue_summary &lt;- queue_slv |&gt; filter(q_status == "withdrawn") |&gt; mutate(period = ifelse(q_year &lt;= 2011, "2008-2011", "2014-2024")) |&gt; group_by(period) |&gt; summarise(total_mw = sum(mw_1, na.rm = TRUE), projects = n())
+chart_queue &lt;- ggplot(queue_summary, aes(x = period, y = total_mw, fill = period)) + geom_col(show.legend = FALSE) + geom_text(aes(label = paste0(round(total_mw), " MW, ", projects, " projects")), vjust = -0.3) + scale_y_continuous(expand = expansion(mult = c(0, 0.15))) + labs(title = "Solar Projects Withdrawn from the Queue", x = NULL, y = "Solar power (MW)") + theme_minimal()
 ggsave("chart_2_solar_turned_away.png", chart_queue, width = 8, height = 6, dpi = 300)
 
 # Chart 3: income per person, adjusted for inflation
-chart_income <- ggplot(bea_slv, aes(x = TimePeriod, y = DataValue_2026, color = GeoName)) + geom_line() + geom_point() + labs( title = "San Luis Valley Income", subtitle = "Income per person in 2026 dollars", x = NULL, y = "Income per person", color = "County" ) + theme_minimal()
+chart_income &lt;- ggplot(bea_slv, aes(x = TimePeriod, y = DataValue_2026, color = GeoName)) + geom_line() + geom_point() + labs(title = "San Luis Valley Income", subtitle = "Income per person in 2026 dollars", x = NULL, y = "Income per person", color = "County") + theme_minimal()
 ggsave("chart_3_real_income_trend.png", chart_income, width = 9, height = 6, dpi = 300)
 
 # Chart 4: farm rent, conservation rates, and solar lease estimates
-land_chart_data <- land_values |> select(county, cash_rent_2026, crp_rate_2026) |> mutate(solar_lease = 750) |> pivot_longer(cols = c(cash_rent_2026, crp_rate_2026, solar_lease), names_to = "type", values_to = "dollars_per_acre") |> mutate(type = recode(type, cash_rent_2026 = "Farm rent", crp_rate_2026 = "Conservation rate", solar_lease = "Estimated solar lease" ))
-
-chart_land <- ggplot(land_chart_data, aes(x = county, y = dollars_per_acre, fill = type)) + geom_col(position = "dodge") + labs( title = "What Could an Acre of Land Earn?", subtitle = "Dollars per acre per year, in 2026 dollars", x = NULL, y = "Dollars per acre", fill = NULL ) + theme_minimal() + theme(axis.text.x = element_text(angle = 15, hjust = 1))
+land_chart_data &lt;- land_values |&gt; select(county, cash_rent_2026, crp_rate_2026) |&gt; mutate(solar_lease = 750) |&gt; pivot_longer(cols = c(cash_rent_2026, crp_rate_2026, solar_lease), names_to = "type", values_to = "dollars_per_acre") |&gt; mutate(type = recode(type, cash_rent_2026 = "Farm rent", crp_rate_2026 = "Conservation rate", solar_lease = "Estimated solar lease"))
+chart_land &lt;- ggplot(land_chart_data, aes(x = county, y = dollars_per_acre, fill = type)) + geom_col(position = "dodge") + labs(title = "What Could an Acre of Land Earn?", subtitle = "Dollars per acre per year, in 2026 dollars", x = NULL, y = "Dollars per acre", fill = NULL) + theme_minimal() + theme(axis.text.x = element_text(angle = 15, hjust = 1))
 ggsave("chart_4_land_value_comparison.png", chart_land, width = 9, height = 6, dpi = 300)
 
 # Print the main results
@@ -575,7 +615,6 @@ print(ratio_summary)
 print(npv_summary)
 print(discount_summary)</pre>
     </div>
-
   </div>
 </div>
 
@@ -658,4 +697,3 @@ function showTab(id) {
 </script>
 </body>
 </html>
-
