@@ -516,437 +516,173 @@ source("R/06_figures.R")
     </div>
 
     <div id="tab01" class="code-panel">
-<pre># 01_lema_timeline.R
-# Just building a simple lookup table of which county was covered by which regulation, partial or full LEMA cohort, and when that LEMA's order took effect. date for every county later on.
-
+<pre>
+# 01_lema_timeline.R
+# Create a lookup table showing which counties were covered by each LEMA and when it took effect.
 library(tibble)
 library(dplyr)
-
 lema_timeline <- tribble(
-  ~lema,               ~county,    ~order_date,   ~effective_start, ~effective_end, ~full_or_partial_county,
-  "Sheridan-6",        "Sheridan", "2013-04-17",  2013,             2027,           "partial",
-  "GMD4 Districtwide", "Cheyenne", "2018-04-13",  2018,             2027,           "partial",
-  "GMD4 Districtwide", "Rawlins",  "2018-04-13",  2018,             2027,           "partial",
-  "GMD4 Districtwide", "Decatur",  "2018-04-13",  2018,             2027,           "partial",
-  "GMD4 Districtwide", "Sherman",  "2018-04-13",  2018,             2027,           "partial",
-  "GMD4 Districtwide", "Thomas",   "2018-04-13",  2018,             2027,           "partial",
-  "GMD4 Districtwide", "Sheridan", "2018-04-13",  2018,             2027,           "partial",  # note: Sheridan overlaps Sheridan-6 above
-  "GMD4 Districtwide", "Graham",   "2018-04-13",  2018,             2027,           "partial",
-  "GMD4 Districtwide", "Wallace",  "2018-04-13",  2018,             2027,           "partial",  # note: Wallace also shows up under GMD1 below
-  "GMD4 Districtwide", "Logan",    "2018-04-13",  2018,             2027,           "partial",
-  "GMD4 Districtwide", "Gove",     "2018-04-13",  2018,             2027,           "partial",
-  "Wichita County",    "Wichita",  "2021-02-02",  2021,             2025,           "partial",
-  "GMD1 Four-County",  "Greeley",  "2023-04-07",  2023,             2027,           "partial",
-  "GMD1 Four-County",  "Lane",     "2023-04-07",  2023,             2027,           "partial",
-  "GMD1 Four-County",  "Scott",    "2023-04-07",  2023,             2027,           "partial",
-  "GMD1 Four-County",  "Wallace",  "2023-04-07",  2023,             2027,           "partial"   # note: Wallace also shows up under GMD4 above
+  ~lema, ~county, ~order_date, ~effective_start, ~effective_end, ~full_or_partial_county,
+  "Sheridan-6", "Sheridan", "2013-04-17", 2013, 2027, "partial",
+  "GMD4 Districtwide", "Cheyenne", "2018-04-13", 2018, 2027, "partial",
+  "GMD4 Districtwide", "Rawlins", "2018-04-13", 2018, 2027, "partial",
+  "GMD4 Districtwide", "Decatur", "2018-04-13", 2018, 2027, "partial",
+  "GMD4 Districtwide", "Sherman", "2018-04-13", 2018, 2027, "partial",
+  "GMD4 Districtwide", "Thomas", "2018-04-13", 2018, 2027, "partial",
+  "GMD4 Districtwide", "Sheridan", "2018-04-13", 2018, 2027, "partial",
+  "GMD4 Districtwide", "Graham", "2018-04-13", 2018, 2027, "partial",
+  "GMD4 Districtwide", "Wallace", "2018-04-13", 2018, 2027, "partial",
+  "GMD4 Districtwide", "Logan", "2018-04-13", 2018, 2027, "partial",
+  "GMD4 Districtwide", "Gove", "2018-04-13", 2018, 2027, "partial",
+  "Wichita County", "Wichita", "2021-02-02", 2021, 2025, "partial",
+  "GMD1 Four-County", "Greeley", "2023-04-07", 2023, 2027, "partial",
+  "GMD1 Four-County", "Lane", "2023-04-07", 2023, 2027, "partial",
+  "GMD1 Four-County", "Scott", "2023-04-07", 2023, 2027, "partial",
+  "GMD1 Four-County", "Wallace", "2023-04-07", 2023, 2027, "partial"
 )
-
-# Note which counties show up more than once? (Sheridan and Wallace should, since they fall under two LEMAs)
-dupes <- lema_timeline %>%
-  count(county) %>%
-  filter(n > 1)
-
-print(dupes)
-
-saveRDS(lema_timeline, "data_clean/lema_timeline.rds")</pre>
-    </div>
-
-    <div id="tab02" class="code-panel">
-<pre># 02_groundwater_levels.R
-# Reading in the raw KGS well data and narrowing it down to just the counties I actually need, using the county list built in script 01.
-
+# Check which counties appear more than once.
+lema_timeline %>% count(county) %>% filter(n > 1)
+saveRDS(lema_timeline, "data_clean/lema_timeline.rds")
+# 02_groundwater_levels.R
+# Import groundwater data and keep the counties included in the LEMA timeline.
 library(readr)
 library(dplyr)
 library(tigris)
-
-sites <- read_csv(
-  "~/Downloads/kgs_gwl_sites.csv",
-  col_types = cols(USGS_ID = col_character(), .default = col_guess()),
-  show_col_types = FALSE
-)
-
-levels <- read_csv(
-  "~/Downloads/kgs_gwl_levels.csv",
-  col_types = cols(USGS_ID = col_character(), .default = col_guess()),
-  show_col_types = FALSE
-)
-
+sites <- read_csv("~/Downloads/kgs_gwl_sites.csv", col_types = cols(USGS_ID = col_character()))
 lema_timeline <- readRDS("data_clean/lema_timeline.rds")
-target_counties <- unique(lema_timeline$county)
-
-# tigris has a built-in FIPS lookup table, for counties lookup vs typing codes in by hand
+counties <- unique(lema_timeline$county)
 data(fips_codes)
-
-county_fips <- fips_codes %>%
-  filter(state == "KS", county %in% paste0(target_counties, " County")) %>%
-  mutate(county_code_3digit = as.numeric(county_code)) %>%
-  select(county, county_code_3digit)
-
-sites_filtered <- sites %>%
-  inner_join(county_fips, by = c("COUNTY_CODE" = "county_code_3digit"))
-
-levels_filtered <- levels %>%
-  inner_join(
-    sites_filtered %>%
-      select(USGS_ID, county, COUNTY_CODE, LATITUDE, LONGITUDE,
-             AQUIFER_CODE, GROUNDWATER_MGMT_DISTRICT),
-    by = "USGS_ID"
-  )
-
-# cleaning up the dates and flagging which readings are actually usable
-levels_clean <- levels_filtered %>%
-  mutate(
-    measurement_date = as.Date(MEASUREMENT_DATE_AND_TIME, format = "%m/%d/%Y"),
-    year = as.integer(format(measurement_date, "%Y")),
-    valid_reading = is.na(STATUS_CODE) & !is.na(DEPTH_TO_WATER)
-  )
-
-write_csv(levels_clean, "data_raw/kgs_gwl_clean.csv")</pre>
-    </div>
-
-    <div id="tab03" class="code-panel">
-<pre># 03_nass_quickstats.R
-# Pulling crop acreage by county from the USDA NASS QuickStats API. Wrapped each pull in a small helper function so a failed request doesn't stop the whole script, just prints what went wrong.
-
+county_fips <- fips_codes %>% filter(state == "KS", county %in% paste0(counties, " County")) %>% mutate(county_code = as.numeric(county_code))
+sites_filtered <- sites %>% inner_join(county_fips, by = c("COUNTY_CODE" = "county_code"))
+levels_filtered <- levels %>% inner_join(sites_filtered %>% select(USGS_ID, county, COUNTY_CODE, LATITUDE, LONGITUDE, AQUIFER_CODE, GROUNDWATER_MGMT_DISTRICT), by = "USGS_ID")
+levels_clean <- levels_filtered %>% mutate(measurement_date = as.Date(MEASUREMENT_DATE_AND_TIME, "%m/%d/%Y"), year = as.integer(format(measurement_date, "%Y")), valid_reading = is.na(STATUS_CODE) & !is.na(DEPTH_TO_WATER))
+write_csv(levels_clean, "data_raw/kgs_gwl_clean.csv")
+# 03_nass_quickstats.R
+# Download county crop acreage and state land values from USDA NASS.
 library(rnassqs)
 library(dplyr)
-
 nassqs_auth(key = Sys.getenv("NASSQS_TOKEN"))
-
 lema_timeline <- readRDS("data_clean/lema_timeline.rds")
 counties <- toupper(unique(lema_timeline$county))
-
-safe_pull <- function(short_desc, label, years = 2000:2025,
-                       county_filter = TRUE, agg_level = "COUNTY") {
-
-  cat("Attempting:", label, "...\n")
-
-  params <- list(
-    source_desc    = "SURVEY",
-    state_alpha    = "KS",
-    short_desc     = short_desc,
-    year           = years,
-    agg_level_desc = agg_level
-  )
-
-  if (county_filter) {
-    params$county_name <- counties
-  }
-
-  result <- tryCatch(
-    nassqs(params),
-    error = function(e) {
-      cat("  FAILED:", conditionMessage(e), "\n")
-      NULL
-    }
-  )
-
-  if (!is.null(result)) {
-    cat("  SUCCESS:", nrow(result), "rows returned.\n")
-  }
-
-  result
+pull_nass <- function(desc, label, county = TRUE, level = "COUNTY") {
+  cat("Getting", label, "...\n")
+  params <- list(source_desc = "SURVEY", state_alpha = "KS", short_desc = desc, year = 2000:2025, agg_level_desc = level)
+  if (county) params$county_name <- counties
+  tryCatch(nassqs(params), error = function(e) {cat("Failed:", conditionMessage(e), "\n"); NULL})
 }
-
-irrigated_corn <- safe_pull("CORN, GRAIN, IRRIGATED - ACRES HARVESTED", "irrigated corn")
-corn_acres     <- safe_pull("CORN, GRAIN - ACRES HARVESTED", "corn total")
-soybean_acres  <- safe_pull("SOYBEANS - ACRES HARVESTED", "soybeans")
-wheat_acres    <- safe_pull("WHEAT, WINTER - ACRES HARVESTED", "winter wheat")
-sorghum_acres  <- safe_pull("SORGHUM, GRAIN - ACRES HARVESTED", "sorghum")
-
-# land values only come back at the state level, not county, so this
-# one needs different arguments than the rest
-land_values <- safe_pull(
-  "AG LAND, INCL BUILDINGS - ASSET VALUE, MEASURED IN $ / ACRE",
-  "land values (state-level only)",
-  county_filter = FALSE,
-  agg_level = "STATE"
-)
-
-results <- list(
-  nass_corn_acres    = corn_acres,
-  nass_wheat_winter  = wheat_acres,
-  nass_sorghum_acres = sorghum_acres,
-  nass_soybean_acres = soybean_acres,
-  nass_land_values   = land_values
-)
-
+corn_irrigated <- pull_nass("CORN, GRAIN, IRRIGATED - ACRES HARVESTED", "irrigated corn")
+corn <- pull_nass("CORN, GRAIN - ACRES HARVESTED", "corn")
+soybeans <- pull_nass("SOYBEANS - ACRES HARVESTED", "soybeans")
+wheat <- pull_nass("WHEAT, WINTER - ACRES HARVESTED", "winter wheat")
+sorghum <- pull_nass("SORGHUM, GRAIN - ACRES HARVESTED", "sorghum")
+land_values <- pull_nass("AG LAND, INCL BUILDINGS - ASSET VALUE, MEASURED IN $ / ACRE", "land values", county = FALSE, level = "STATE")
+results <- list(nass_corn_irrigated = corn_irrigated, nass_corn_acres = corn, nass_soybean_acres = soybeans, nass_wheat_winter = wheat, nass_sorghum_acres = sorghum, nass_land_values = land_values)
 for (name in names(results)) {
   if (!is.null(results[[name]])) {
     write.csv(results[[name]], paste0("data_raw/", name, ".csv"), row.names = FALSE)
-    cat(name, ": saved,", nrow(results[[name]]), "rows\n")
+    cat(name, "saved:", nrow(results[[name]]), "rows\n")
   } else {
-    cat(name, ": FAILED\n")
+    cat(name, "failed\n")
   }
-}</pre>
-    </div>
-
-    <div id="tab04" class="code-panel">
-<pre># 04_bea_reis.R
-# Pulling farm income and personal income figures from the BEA Regional
-# Economic Accounts API, county by county.
-
+}
+# 04_bea_reis.R
+# Download farm income and personal income from the BEA.
 library(bea.R)
 library(dplyr)
 library(tigris)
-
-beaKey <- Sys.getenv("BEA_API_KEY")
-
+bea_key <- Sys.getenv("BEA_API_KEY")
 lema_timeline <- readRDS("data_clean/lema_timeline.rds")
-target_counties <- unique(lema_timeline$county)
-
+counties <- unique(lema_timeline$county)
 data(fips_codes)
-
-county_fips <- fips_codes %>%
-  filter(state == "KS", county %in% paste0(target_counties, " County")) %>%
-  mutate(fips = paste0(state_code, county_code)) %>%
-  pull(fips)
-
-safe_pull_line <- function(table_name, line_code, label) {
-
-  cat("Attempting:", label, "...\n")
-
-  tryCatch({
-    beaGet(list(
-      UserID       = beaKey,
-      Method       = "GetData",
-      DatasetName  = "Regional",
-      TableName    = table_name,
-      LineCode     = line_code,
-      GeoFips      = paste(county_fips, collapse = ","),
-      Year         = "ALL",
-      ResultFormat = "json"
-    ))
-  }, error = function(e) {
-    cat("  FAILED:", conditionMessage(e), "\n")
-    NULL
-  })
+county_fips <- fips_codes %>% filter(state == "KS", county %in% paste0(counties, " County")) %>% mutate(fips = paste0(state_code, county_code)) %>% pull(fips)
+pull_bea <- function(table, line, label) {
+  cat("Getting", label, "...\n")
+  tryCatch(beaGet(list(UserID = bea_key, Method = "GetData", DatasetName = "Regional", TableName = table, LineCode = line, GeoFips = paste(county_fips, collapse = ","), Year = "ALL", ResultFormat = "json")), error = function(e) {cat("Failed:", conditionMessage(e), "\n"); NULL})
 }
-
-# personal income needs to be pulled one county at a time, so looping
-# through each FIPS code and stacking the results together after
-pull_cainc1_looped <- function() {
-
-  results <- lapply(county_fips, function(f) {
-    tryCatch({
-      beaGet(list(
-        UserID       = beaKey,
-        Method       = "GetData",
-        DatasetName  = "Regional",
-        TableName    = "CAINC1",
-        LineCode     = "ALL",
-        GeoFips      = f,
-        Year         = "ALL",
-        ResultFormat = "json"
-      ))
-    }, error = function(e) NULL)
-  })
-
-  bind_rows(results[!sapply(results, is.null)])
-}
-
-personal_income      <- pull_cainc1_looped()
-farm_proprietors_inc <- safe_pull_line("CAINC5N", "71", "farm proprietors' income")
-farm_earnings        <- safe_pull_line("CAINC5N", "81", "farm earnings")
-
-write.csv(personal_income,      "data_raw/bea_personal_income.csv",        row.names = FALSE)
-write.csv(farm_proprietors_inc, "data_raw/bea_farm_proprietors_income.csv", row.names = FALSE)
-write.csv(farm_earnings,        "data_raw/bea_farm_earnings.csv",           row.names = FALSE)</pre>
-    </div>
-
-    <div id="tab05" class="code-panel">
-<pre># 05_analysis_twfe.R
-# This is where everything comes together: groundwater slopes, crop mix,
-# and farm income, all joined into one panel, then run through the
-# two-way fixed effects models.
-
+farm_proprietors <- pull_bea("CAINC5N", "71", "farm proprietors' income")
+farm_earnings <- pull_bea("CAINC5N", "81", "farm earnings")
+personal_income <- bind_rows(lapply(county_fips, function(f) {
+  tryCatch(beaGet(list(UserID = bea_key, Method = "GetData", DatasetName = "Regional", TableName = "CAINC1", LineCode = "ALL", GeoFips = f, Year = "ALL", ResultFormat = "json")), error = function(e) NULL)
+}))
+write.csv(personal_income, "data_raw/bea_personal_income.csv", row.names = FALSE)
+write.csv(farm_proprietors, "data_raw/bea_farm_proprietors_income.csv", row.names = FALSE)
+write.csv(farm_earnings, "data_raw/bea_farm_earnings.csv", row.names = FALSE)
+# 05_analysis_twfe.R
+# Combine groundwater, crop, and farm income data and run the models.
 library(dplyr)
 library(tidyr)
 library(readr)
 library(ggplot2)
 library(fixest)
-
-# small helper so county names match up cleanly across all the different
-# data sources (some say "County", some don't, capitalization varies, etc.)
-clean_county <- function(x) {
-  x <- toupper(x)
-  x <- trimws(x)
-  x <- gsub(" COUNTY$", "", x)
-  x
-}
-
-lema_timeline <- readRDS("data_clean/lema_timeline.rds") %>%
-  mutate(county_key = clean_county(county))
-
-# collapsing down to one row per county: what's the first LEMA a county
-# fell under, and what year did it start
-county_treatment <- lema_timeline %>%
-  group_by(county_key) %>%
-  summarise(
-    first_lema           = lema[which.min(effective_start)],
-    first_treatment_year = min(effective_start),
-    n_lemas              = n_distinct(lema),
-    .groups = "drop"
-  )
-
+clean_county <- function(x) toupper(trimws(gsub(" COUNTY$", "", x)))
+lema_timeline <- readRDS("data_clean/lema_timeline.rds") %>% mutate(county_key = clean_county(county))
+county_treatment <- lema_timeline %>% group_by(county_key) %>% summarise(first_treatment_year = min(effective_start), .groups = "drop")
 gw_raw <- read_csv("data_raw/kgs_gwl_clean.csv", show_col_types = FALSE)
-
-# for one county, this calculates the average well-level slope (ft/yr)
-# separately for the 10 years before and 10 years after that county's
-# treatment year
-get_well_slopes <- function(county_name_key, anchor_year, window = 10, min_n = 3) {
-
+get_slopes <- function(county, treatment_year) {
   gw_raw %>%
-    filter(valid_reading, clean_county(county) == county_name_key) %>%
-    mutate(period = case_when(
-      year >= anchor_year - window & year < anchor_year ~ "pre",
-      year >= anchor_year & year <= anchor_year + window ~ "post",
-      TRUE ~ NA_character_
-    )) %>%
+    filter(valid_reading, clean_county(county) == .env$county) %>%
+    mutate(period = case_when(year >= treatment_year - 10 & year < treatment_year ~ "pre", year >= treatment_year & year <= treatment_year + 10 ~ "post", TRUE ~ NA_character_)) %>%
     filter(!is.na(period)) %>%
     group_by(period, USGS_ID) %>%
-    filter(n() >= min_n) %>%
+    filter(n() >= 3) %>%
     summarise(slope = coef(lm(DEPTH_TO_WATER ~ year))[2], .groups = "drop") %>%
     group_by(period) %>%
-    summarise(
-      avg_slope_ft_per_yr = mean(slope, na.rm = TRUE),
-      n_wells = n(),
-      .groups = "drop"
-    ) %>%
-    mutate(county_key = county_name_key)
+    summarise(avg_slope = mean(slope, na.rm = TRUE), n_wells = n(), .groups = "drop") %>%
+    mutate(county_key = county)
 }
-
-gw_slopes_by_county <- bind_rows(
-  lapply(seq_len(nrow(county_treatment)), function(i) {
-    get_well_slopes(
-      county_treatment$county_key[i],
-      county_treatment$first_treatment_year[i]
-    )
-  })
-)
-
-# excluding Lane, Scott, and Greeley here - too few wells left in the
-# post period to trust a slope estimate from them
-gw_reg <- gw_slopes_by_county %>%
-  mutate(post_indicator = ifelse(period == "post", 1, 0)) %>%
-  left_join(
-    county_treatment %>% select(county_key, first_treatment_year),
-    by = "county_key"
-  ) %>%
-  filter(!county_key %in% c("LANE", "SCOTT", "GREELEY"))
-
-twfe_gw <- feols(
-  avg_slope_ft_per_yr ~ post_indicator | county_key + first_treatment_year,
-  data = gw_reg,
-  vcov = "hetero"
-)
-
+gw_slopes <- bind_rows(lapply(seq_len(nrow(county_treatment)), function(i) get_slopes(county_treatment$county_key[i], county_treatment$first_treatment_year[i])))
+gw_reg <- gw_slopes %>% mutate(post = ifelse(period == "post", 1, 0)) %>% left_join(county_treatment, by = "county_key") %>% filter(!county_key %in% c("LANE", "SCOTT", "GREELEY"))
+twfe_gw <- feols(avg_slope ~ post | county_key + first_treatment_year, data = gw_reg, vcov = "hetero")
 etable(twfe_gw)
-
-# turning the raw NASS pulls into one wide county x year crop panel -
-# each pull came back long (one row per county/year for that crop) so
-# stacking them and renaming Value to something readable
 crop_panel <- bind_rows(
-  read_csv("data_raw/nass_corn_acres.csv", show_col_types = FALSE)    %>% transmute(county_key = clean_county(county_name), year, corn_total   = as.numeric(Value)),
-  read_csv("data_raw/nass_wheat_winter.csv", show_col_types = FALSE)  %>% transmute(county_key = clean_county(county_name), year, wheat_winter = as.numeric(Value)),
-  read_csv("data_raw/nass_sorghum_acres.csv", show_col_types = FALSE) %>% transmute(county_key = clean_county(county_name), year, sorghum      = as.numeric(Value)),
-  read_csv("data_raw/nass_soybean_acres.csv", show_col_types = FALSE) %>% transmute(county_key = clean_county(county_name), year, soybeans     = as.numeric(Value))
-) %>%
-  group_by(county_key, year) %>%
-  summarise(across(c(corn_total, wheat_winter, sorghum, soybeans), ~ sum(.x, na.rm = TRUE)), .groups = "drop")
-
-# same deal for farm income - BEA's GeoName column has the state name
-# tacked on ("Sheridan, KS") so clean_county() needs to strip that too
-bea_panel <- read_csv("data_raw/bea_farm_proprietors_income.csv", show_col_types = FALSE) %>%
-  transmute(
-    county_key               = clean_county(gsub(", KS$", "", GeoName)),
-    year                     = as.integer(TimePeriod),
-    farm_proprietors_income  = as.numeric(DataValue)
-  )
-
-# now building the full panel, joining crop mix and farm income onto the
-# treatment table, and adding event_time (years relative to that
-# county's own treatment year) so the event study lines up correctly
-master_panel <- county_treatment %>%
-  left_join(crop_panel, by = "county_key") %>%
-  left_join(bea_panel, by = c("county_key", "year")) %>%
-  filter(!is.na(year)) %>%
-  mutate(
-    event_time    = year - first_treatment_year,
-    sorghum_share = sorghum / (corn_total + wheat_winter + sorghum + soybeans)
-  )
-
-twfe_income <- feols(
-  farm_proprietors_income ~ i(event_time, ref = -1) | county_key + year,
-  data = master_panel %>% filter(event_time >= -6, event_time <= 6),
-  vcov = "hetero"
-)
-
+  read_csv("data_raw/nass_corn_acres.csv", show_col_types = FALSE) %>% transmute(county_key = clean_county(county_name), year, corn = as.numeric(Value)),
+  read_csv("data_raw/nass_wheat_winter.csv", show_col_types = FALSE) %>% transmute(county_key = clean_county(county_name), year, wheat = as.numeric(Value)),
+  read_csv("data_raw/nass_sorghum_acres.csv", show_col_types = FALSE) %>% transmute(county_key = clean_county(county_name), year, sorghum = as.numeric(Value)),
+  read_csv("data_raw/nass_soybean_acres.csv", show_col_types = FALSE) %>% transmute(county_key = clean_county(county_name), year, soybeans = as.numeric(Value))
+) %>% group_by(county_key, year) %>% summarise(across(c(corn, wheat, sorghum, soybeans), ~sum(.x, na.rm = TRUE)), .groups = "drop")
+bea_panel <- read_csv("data_raw/bea_farm_proprietors_income.csv", show_col_types = FALSE) %>% transmute(county_key = clean_county(gsub(", KS$", "", GeoName)), year = as.integer(TimePeriod), farm_income = as.numeric(DataValue))
+master_panel <- crop_panel %>% left_join(bea_panel, by = c("county_key", "year")) %>% left_join(county_treatment, by = "county_key") %>% filter(!is.na(first_treatment_year)) %>% mutate(event_time = year - first_treatment_year, sorghum_share = sorghum / (corn + wheat + sorghum + soybeans))
+twfe_income <- feols(farm_income ~ i(event_time, ref = -1) | county_key + year, data = master_panel %>% filter(event_time >= -6, event_time <= 6), vcov = "hetero")
 etable(twfe_income)
-
-write_csv(master_panel,        "output/master_panel.csv")
-write_csv(gw_slopes_by_county, "output/groundwater_slopes_by_county.csv")</pre>
-    </div>
-
-    <div id="tab06" class="code-panel">
-<pre># 06_figures.R
-# Making the three charts for the writeup. The summary bars just have the
-# final numbers typed in directly from the tables above - not worth
-# recomputing them from master_panel every time I tweak a plot label.
-
+write_csv(master_panel, "output/master_panel.csv")
+write_csv(gw_slopes, "output/groundwater_slopes_by_county.csv")
+# 06_figures.R
+# Create the charts for the writeup.
 library(tidyverse)
-
-# dot plot, before/after decline rate by county
 gw <- tibble(
-  county   = c("Sheridan","Wichita","Decatur","Gove","Thomas","Sherman","Wallace","Rawlins","Logan","Graham","Cheyenne"),
-  before   = c(0.629,0.288,0.135,0.200,0.650,0.983,1.40,0.261,0.035,0.023,0.285),
-  after    = c(0.079,0.056,0.075,0.064,0.420,0.758,1.29,0.179,0.112,0.031,0.331),
-  improved = c(TRUE,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE,FALSE,FALSE,FALSE)
-) |> mutate(county = fct_reorder(county, before))
-
+  county = c("Sheridan", "Wichita", "Decatur", "Gove", "Thomas", "Sherman", "Wallace", "Rawlins", "Logan", "Graham", "Cheyenne"),
+  before = c(0.629, 0.288, 0.135, 0.200, 0.650, 0.983, 1.40, 0.261, 0.035, 0.023, 0.285),
+  after = c(0.079, 0.056, 0.075, 0.064, 0.420, 0.758, 1.29, 0.179, 0.112, 0.031, 0.331),
+  improved = c(TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, FALSE, FALSE, FALSE)
+) %>% mutate(county = fct_reorder(county, before))
 ggplot(gw) +
   geom_segment(aes(x = after, xend = before, y = county, yend = county), color = "grey80", linewidth = 1.2) +
   geom_point(aes(x = before, y = county), color = "#73726c", size = 3.5) +
   geom_point(aes(x = after, y = county, color = improved), size = 3.5) +
-  scale_color_manual(values = c("TRUE" = "#2a78d6", "FALSE" = "#e34948"),
-                      labels = c("TRUE" = "Slower decline", "FALSE" = "Faster decline"),
-                      name = "After LEMA") +
-  labs(x = "Decline rate (ft/yr)", y = NULL,
-       title = "Aquifer decline slowed in most counties after LEMA adoption",
-       caption = "Gray = before . Color = after . Lane, Scott & Greeley excluded") +
+  scale_color_manual(values = c("TRUE" = "#2a78d6", "FALSE" = "#e34948"), labels = c("TRUE" = "Slower decline", "FALSE" = "Faster decline"), name = "After LEMA") +
+  labs(x = "Decline rate (ft/yr)", y = NULL, title = "Aquifer decline slowed in most counties after LEMA adoption", caption = "Gray = before; color = after. Lane, Scott & Greeley excluded") +
   theme_minimal(base_size = 13) +
   theme(legend.position = "bottom", panel.grid.major.y = element_blank())
-
 ggsave("AquiferDeclinebyCounty.png", width = 9, height = 6, dpi = 200)
-
-# bar chart, overall average decline rate before vs after
-summary_gw <- tibble(period = c("Before LEMA","After LEMA"), decline = c(0.376, 0.151))
-
+summary_gw <- tibble(period = c("Before LEMA", "After LEMA"), decline = c(0.376, 0.151))
 ggplot(summary_gw, aes(x = period, y = decline, fill = period)) +
   geom_col(width = 0.5) +
   scale_fill_manual(values = c("Before LEMA" = "#73726c", "After LEMA" = "#2a78d6")) +
-  labs(y = "Avg. decline rate (ft/yr)", x = NULL,
-       title = "Water table declining 60% slower after restrictions") +
+  labs(y = "Avg. decline rate (ft/yr)", x = NULL, title = "Water table declining 60% slower after restrictions") +
   theme_minimal(base_size = 13) +
   theme(legend.position = "none")
-
 ggsave("WaterTableBeforeAfter.png", width = 7, height = 6, dpi = 200)
-
-# bar chart, sorghum share of cropland before vs after
 crops <- tibble(period = c("Before LEMA", "After LEMA"), sorghum_pct = c(10.3, 14.5))
-
 ggplot(crops, aes(x = period, y = sorghum_pct, fill = period)) +
   geom_col(width = 0.5) +
   scale_fill_manual(values = c("Before LEMA" = "#73726c", "After LEMA" = "#2a78d6")) +
   scale_y_continuous(labels = function(x) paste0(x, "%"), limits = c(0, 20)) +
-  labs(y = "Sorghum share of cropland", x = NULL,
-       title = "Farmers shifted toward less water-intensive crops",
-       caption = "Note: county-level crop data is incomplete where too few farms report") +
+  labs(y = "Sorghum share of cropland", x = NULL, title = "Farmers shifted toward less water-intensive crops", caption = "County crop data is incomplete where too few farms report") +
   theme_minimal(base_size = 13) +
   theme(legend.position = "none")
-
-ggsave("CropMixShift.png", width = 7, height = 6, dpi = 200)</pre>
+ggsave("CropMixShift.png", width = 7, height = 6, dpi = 200)
+  
+</pre>
     </div>
 
   </div>
