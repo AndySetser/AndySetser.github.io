@@ -75,17 +75,13 @@
     .chart-wrap img { width: 100%; height: auto; display: block; }
     .chart-note { font-family: var(--sans); font-size: 0.58rem; letter-spacing: 0.04em; color: var(--ink-faint); margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--rule-light); }
 
-    .data-table-wrap { overflow-x: auto; border: 1px solid var(--rule); background: white; border-radius: 6px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    thead tr { background: var(--paper-warm); border-bottom: 2px solid var(--accent); }
-    th { font-family: var(--sans); font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-mid); padding: 0.7rem 0.9rem; text-align: right; white-space: nowrap; }
-    th:first-child { text-align: left; min-width: 180px; }
-    td { font-family: var(--sans); font-size: 0.78rem; padding: 0.5rem 0.9rem; text-align: right; border-bottom: 1px solid var(--rule-light); color: var(--ink-mid); vertical-align: top; line-height: 1.5; }
-    td:first-child { text-align: left; font-family: var(--condensed); font-size: 0.85rem; font-weight: 600; letter-spacing: 0.03em; color: var(--ink); white-space: nowrap; }
-    tbody tr.section-divider td { background: var(--paper-warm); font-family: var(--sans); font-size: 0.55rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); padding: 0.4rem 0.9rem; border-top: 2px solid var(--rule); }
-    td.sig { color: var(--accent); font-weight: 700; }
-    td.se { color: var(--ink-faint); font-size: 0.7rem; }
-    .table-note { font-family: var(--sans); font-size: 0.58rem; letter-spacing: 0.04em; color: var(--ink-faint); margin-top: 0.9rem; line-height: 1.7; }
+    /* Plain regression table */
+    .data-table-wrap { overflow-x: auto; background: none; border: none; }
+    table { border-collapse: collapse; font-family: Arial, sans-serif; font-size: 13px; color: #000; line-height: 1.3; border-top: 1px solid #000; border-bottom: 1px solid #000; }
+    th, td { border: none; padding: 3px 14px; text-align: center; font-weight: normal; letter-spacing: normal; text-transform: none; white-space: normal; background: none; }
+    th:first-child, td:first-child { text-align: left; font-family: Arial, sans-serif; font-size: 13px; font-weight: normal; letter-spacing: normal; }
+    thead th { border-bottom: 1px solid #000; }
+    .table-note { font-family: Arial, sans-serif; font-size: 12px; color: #000; letter-spacing: normal; margin-top: 0.5rem; line-height: 1.6; }
 
     .code-section { background: var(--paper-warm); }
     .code-tabs { display: flex; flex-wrap: wrap; gap: 0; border-bottom: 2px solid var(--ink); margin-bottom: 0; }
@@ -132,7 +128,6 @@
 <header class="hero">
   <div class="hero-inner">
     <div class="hero-text">
-      <p </p>
       <h1>The Returns to Education in the U.S. Labor Market, 2010–2023</h1>
       <p class="hero-dek">A Mincer earnings equation estimated on 248,526 full-time workers from IMPUMS CPS's montly labor force survey dating, showing the wage premium for education, the gender gap, and the experience-earnings control.</p>
       <div class="hero-meta-row">
@@ -244,129 +239,29 @@
         <thead>
           <tr>
             <th>Variable</th>
-            <th>Model 1<br>Education Only</th>
-            <th>Model 2<br>+ Experience &amp; Gender</th>
-            <th>Model 3<br>Full Controls</th>
+            <th>Model 1</th>
+            <th>Model 2</th>
+            <th>Model 3</th>
           </tr>
         </thead>
         <tbody>
-          <tr class="section-divider"><td colspan="4">Education (ref: Less than High School)</td></tr>
-          <tr>
-            <td>(Intercept)</td>
-            <td class="sig">10.396***</td>
-            <td class="sig">10.062***</td>
-            <td class="sig">9.942***</td>
-          </tr>
-          <tr><td></td><td class="se">(0.005)</td><td class="se">(0.007)</td><td class="se">(0.007)</td></tr>
-          <tr>
-            <td>High School Diploma</td>
-            <td class="sig">0.223***</td>
-            <td class="sig">0.264***</td>
-            <td class="sig">0.265***</td>
-          </tr>
-          <tr><td></td><td class="se">(0.005)</td><td class="se">(0.005)</td><td class="se">(0.005)</td></tr>
-          <tr>
-            <td>Some College</td>
-            <td class="sig">0.360***</td>
-            <td class="sig">0.444***</td>
-            <td class="sig">0.447***</td>
-          </tr>
-          <tr><td></td><td class="se">(0.005)</td><td class="se">(0.005)</td><td class="se">(0.005)</td></tr>
-          <tr>
-            <td>Bachelor's Degree</td>
-            <td class="sig">0.689***</td>
-            <td class="sig">0.806***</td>
-            <td class="sig">0.793***</td>
-          </tr>
-          <tr><td></td><td class="se">(0.005)</td><td class="se">(0.005)</td><td class="se">(0.005)</td></tr>
-          <tr>
-            <td>Graduate Degree</td>
-            <td class="sig">0.968***</td>
-            <td class="sig">1.095***</td>
-            <td class="sig">1.075***</td>
-          </tr>
-          <tr><td></td><td class="se">(0.006)</td><td class="se">(0.005)</td><td class="se">(0.005)</td></tr>
-
-          <tr class="section-divider"><td colspan="4">Experience</td></tr>
-          <tr>
-            <td>Experience (years)</td>
-            <td>—</td>
-            <td class="sig">0.029***</td>
-            <td class="sig">0.031***</td>
-          </tr>
-          <tr><td></td><td></td><td class="se">(0.000)</td><td class="se">(0.000)</td></tr>
-          <tr>
-            <td>Experience Squared</td>
-            <td>—</td>
-            <td class="sig">−0.000***</td>
-            <td class="sig">−0.000***</td>
-          </tr>
-          <tr><td></td><td></td><td class="se">(0.000)</td><td class="se">(0.000)</td></tr>
-
-          <tr class="section-divider"><td colspan="4">Gender</td></tr>
-          <tr>
-            <td>Female</td>
-            <td>—</td>
-            <td class="sig">−0.296***</td>
-            <td class="sig">−0.291***</td>
-          </tr>
-          <tr><td></td><td></td><td class="se">(0.002)</td><td class="se">(0.002)</td></tr>
-
-          <tr class="section-divider"><td colspan="4">Race (ref: White)</td></tr>
-          <tr>
-            <td>Black</td>
-            <td>—</td>
-            <td>—</td>
-            <td class="sig">−0.124***</td>
-          </tr>
-          <tr><td></td><td></td><td></td><td class="se">(0.003)</td></tr>
-          <tr>
-            <td>Asian</td>
-            <td>—</td>
-            <td>—</td>
-            <td class="sig">0.020***</td>
-          </tr>
-          <tr><td></td><td></td><td></td><td class="se">(0.004)</td></tr>
-
-          <tr class="section-divider"><td colspan="4">Year Fixed Effects (ref: 2010)</td></tr>
-          <tr>
-            <td>Year: 2015</td>
-            <td>—</td><td>—</td>
-            <td class="sig">0.047***</td>
-          </tr>
-          <tr><td></td><td></td><td></td><td class="se">(0.003)</td></tr>
-          <tr>
-            <td>Year: 2019</td>
-            <td>—</td><td>—</td>
-            <td class="sig">0.138***</td>
-          </tr>
-          <tr><td></td><td></td><td></td><td class="se">(0.003)</td></tr>
-          <tr>
-            <td>Year: 2021</td>
-            <td>—</td><td>—</td>
-            <td class="sig">0.189***</td>
-          </tr>
-          <tr><td></td><td></td><td></td><td class="se">(0.003)</td></tr>
-          <tr>
-            <td>Year: 2023</td>
-            <td>—</td><td>—</td>
-            <td class="sig">0.287***</td>
-          </tr>
-          <tr><td></td><td></td><td></td><td class="se">(0.003)</td></tr>
-
-          <tr class="section-divider"><td colspan="4">Model Fit</td></tr>
-          <tr>
-            <td>Observations</td>
-            <td>248,526</td><td>248,526</td><td>248,526</td>
-          </tr>
-          <tr>
-            <td>R²</td>
-            <td>0.205</td><td>0.283</td><td>0.310</td>
-          </tr>
-          <tr>
-            <td>Adjusted R²</td>
-            <td>0.205</td><td>0.283</td><td>0.310</td>
-          </tr>
+          <tr><td>(Intercept)</td><td>10.396***<br>(0.005)</td><td>10.062***<br>(0.007)</td><td>9.942***<br>(0.007)</td></tr>
+          <tr><td>High School Diploma</td><td>0.223***<br>(0.005)</td><td>0.264***<br>(0.005)</td><td>0.265***<br>(0.005)</td></tr>
+          <tr><td>Some College</td><td>0.360***<br>(0.005)</td><td>0.444***<br>(0.005)</td><td>0.447***<br>(0.005)</td></tr>
+          <tr><td>Bachelor's Degree</td><td>0.689***<br>(0.005)</td><td>0.806***<br>(0.005)</td><td>0.793***<br>(0.005)</td></tr>
+          <tr><td>Graduate Degree</td><td>0.968***<br>(0.006)</td><td>1.095***<br>(0.005)</td><td>1.075***<br>(0.005)</td></tr>
+          <tr><td>Experience (years)</td><td></td><td>0.029***<br>(0.000)</td><td>0.031***<br>(0.000)</td></tr>
+          <tr><td>Experience Squared</td><td></td><td>−0.000***<br>(0.000)</td><td>−0.000***<br>(0.000)</td></tr>
+          <tr><td>Female</td><td></td><td>−0.296***<br>(0.002)</td><td>−0.291***<br>(0.002)</td></tr>
+          <tr><td>Black</td><td></td><td></td><td>−0.124***<br>(0.003)</td></tr>
+          <tr><td>Asian</td><td></td><td></td><td>0.020***<br>(0.004)</td></tr>
+          <tr><td>Year: 2015</td><td></td><td></td><td>0.047***<br>(0.003)</td></tr>
+          <tr><td>Year: 2019</td><td></td><td></td><td>0.138***<br>(0.003)</td></tr>
+          <tr><td>Year: 2021</td><td></td><td></td><td>0.189***<br>(0.003)</td></tr>
+          <tr><td>Year: 2023</td><td></td><td></td><td>0.287***<br>(0.003)</td></tr>
+          <tr><td>Observations</td><td>248,526</td><td>248,526</td><td>248,526</td></tr>
+          <tr><td>R²</td><td>0.205</td><td>0.283</td><td>0.310</td></tr>
+          <tr><td>Adjusted R²</td><td>0.205</td><td>0.283</td><td>0.310</td></tr>
         </tbody>
       </table>
     </div>
