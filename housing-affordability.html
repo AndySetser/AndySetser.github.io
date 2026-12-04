@@ -74,16 +74,13 @@
     .chart-wrap img { width: 100%; height: auto; display: block; }
     .chart-note { font-family: var(--sans); font-size: 0.58rem; letter-spacing: 0.04em; color: var(--ink-faint); margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--rule-light); }
 
-    .data-table-wrap { overflow-x: auto; border: 1px solid var(--rule); background: white; border-radius: 6px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    thead tr { background: var(--paper-warm); border-bottom: 2px solid var(--accent); }
-    th { font-family: var(--sans); font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-mid); padding: 0.7rem 0.9rem; text-align: right; white-space: nowrap; }
-    th:first-child { text-align: left; }
-    td { font-family: var(--sans); font-size: 0.78rem; padding: 0.55rem 0.9rem; text-align: right; border-bottom: 1px solid var(--rule-light); color: var(--ink-mid); vertical-align: top; line-height: 1.5; }
-    td:first-child { text-align: left; font-family: var(--condensed); font-size: 0.85rem; font-weight: 600; letter-spacing: 0.03em; color: var(--ink); white-space: nowrap; }
-    tbody tr:nth-child(5n) { border-bottom: 2px solid var(--rule); }
-    td.highlight { color: var(--red); font-weight: 700; }
-    td.accent { color: var(--accent); font-weight: 700; }
+    /* Plain data table */
+    .data-table-wrap { overflow-x: auto; background: none; border: none; }
+    table { border-collapse: collapse; font-family: Arial, sans-serif; font-size: 13px; color: #000; line-height: 1.3; border-top: 1px solid #000; border-bottom: 1px solid #000; }
+    th, td { border: none; padding: 3px 14px; text-align: center; font-weight: normal; letter-spacing: normal; text-transform: none; white-space: normal; background: none; }
+    th:first-child, td:first-child { text-align: left; font-family: Arial, sans-serif; font-size: 13px; font-weight: normal; letter-spacing: normal; }
+    thead th { border-bottom: 1px solid #000; }
+    td.highlight, td.accent { color: #000; font-weight: bold; }
 
     .method-section { background: var(--paper-warm); border-top: 1px solid var(--rule); padding: 4rem 2rem; }
     .method-inner { max-width: 1100px; margin: 0 auto; }
@@ -234,446 +231,46 @@
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <td>1985</td>
-            <td>$84,275</td>
-            <td>$61,570</td>
-            <td>3.99×</td>
-            <td>$245,696</td>
-            <td>12.43%</td>
-            <td>100.0</td>
-            <td>100.0</td>
-            <td>100.0</td>
-          </tr>
-          <tr>
-            <td>1986</td>
-            <td>$92,025</td>
-            <td>$63,850</td>
-            <td>4.12×</td>
-            <td>$263,174</td>
-            <td>10.19%</td>
-            <td>109.2</td>
-            <td>103.7</td>
-            <td>103.3</td>
-          </tr>
-          <tr>
-            <td>1987</td>
-            <td>$104,700</td>
-            <td>$64,650</td>
-            <td>4.47×</td>
-            <td>$289,078</td>
-            <td>10.21%</td>
-            <td>124.2</td>
-            <td>105.0</td>
-            <td>112.1</td>
-          </tr>
-          <tr>
-            <td>1988</td>
-            <td>$112,225</td>
-            <td>$65,130</td>
-            <td>4.57×</td>
-            <td>$297,652</td>
-            <td>10.34%</td>
-            <td>133.2</td>
-            <td>105.8</td>
-            <td>114.5</td>
-          </tr>
-          <tr>
-            <td>1989</td>
-            <td>$120,425</td>
-            <td>$66,240</td>
-            <td>4.60×</td>
-            <td>$304,796</td>
-            <td>10.32%</td>
-            <td>142.9</td>
-            <td>107.6</td>
-            <td>115.3</td>
-          </tr>
-          <tr>
-            <td>1990</td>
-            <td>$122,300</td>
-            <td>$65,440</td>
-            <td>4.49×</td>
-            <td>$293,631</td>
-            <td>10.13%</td>
-            <td>145.1</td>
-            <td>106.3</td>
-            <td>112.4</td>
-          </tr>
-          <tr>
-            <td>1991</td>
-            <td>$119,975</td>
-            <td>$63,530</td>
-            <td>4.35×</td>
-            <td>$276,395</td>
-            <td>9.25%</td>
-            <td>142.4</td>
-            <td>103.2</td>
-            <td>109.0</td>
-          </tr>
-          <tr>
-            <td>1992</td>
-            <td>$121,375</td>
-            <td>$63,010</td>
-            <td>4.31×</td>
-            <td>$271,368</td>
-            <td>8.39%</td>
-            <td>144.0</td>
-            <td>102.3</td>
-            <td>107.9</td>
-          </tr>
-          <tr>
-            <td>1993</td>
-            <td>$126,500</td>
-            <td>$62,700</td>
-            <td>4.38×</td>
-            <td>$274,669</td>
-            <td>7.31%</td>
-            <td>150.1</td>
-            <td>101.8</td>
-            <td>109.8</td>
-          </tr>
-          <tr>
-            <td>1994</td>
-            <td>$130,425</td>
-            <td>$63,370</td>
-            <td>4.36×</td>
-            <td>$276,027</td>
-            <td>8.38%</td>
-            <td>154.8</td>
-            <td>102.9</td>
-            <td>109.2</td>
-          </tr>
-          <tr>
-            <td>1995</td>
-            <td>$133,475</td>
-            <td>$65,380</td>
-            <td>4.20×</td>
-            <td>$274,774</td>
-            <td>7.93%</td>
-            <td>158.4</td>
-            <td>106.2</td>
-            <td>105.3</td>
-          </tr>
-          <tr>
-            <td>1996</td>
-            <td>$140,250</td>
-            <td>$66,340</td>
-            <td>4.23×</td>
-            <td>$280,484</td>
-            <td>7.81%</td>
-            <td>166.4</td>
-            <td>107.7</td>
-            <td>106.0</td>
-          </tr>
-          <tr>
-            <td>1997</td>
-            <td>$145,000</td>
-            <td>$67,720</td>
-            <td>4.18×</td>
-            <td>$283,359</td>
-            <td>7.60%</td>
-            <td>172.1</td>
-            <td>110.0</td>
-            <td>104.9</td>
-          </tr>
-          <tr>
-            <td>1998</td>
-            <td>$151,925</td>
-            <td>$70,200</td>
-            <td>4.17×</td>
-            <td>$292,370</td>
-            <td>6.94%</td>
-            <td>180.3</td>
-            <td>114.0</td>
-            <td>104.4</td>
-          </tr>
-          <tr>
-            <td>1999</td>
-            <td>$160,125</td>
-            <td>$71,980</td>
-            <td>4.19×</td>
-            <td>$301,537</td>
-            <td>7.44%</td>
-            <td>190.0</td>
-            <td>116.9</td>
-            <td>105.0</td>
-          </tr>
-          <tr>
-            <td>2000</td>
-            <td>$167,550</td>
-            <td>$71,790</td>
-            <td>4.25×</td>
-            <td>$305,241</td>
-            <td>8.05%</td>
-            <td>198.8</td>
-            <td>116.6</td>
-            <td>106.5</td>
-          </tr>
-          <tr>
-            <td>2001</td>
-            <td>$173,100</td>
-            <td>$70,610</td>
-            <td>4.34×</td>
-            <td>$306,713</td>
-            <td>6.97%</td>
-            <td>205.4</td>
-            <td>114.7</td>
-            <td>108.9</td>
-          </tr>
-          <tr>
-            <td>2002</td>
-            <td>$186,025</td>
-            <td>$70,040</td>
-            <td>4.63×</td>
-            <td>$324,438</td>
-            <td>6.54%</td>
-            <td>220.7</td>
-            <td>113.8</td>
-            <td>116.1</td>
-          </tr>
-          <tr>
-            <td>2003</td>
-            <td>$192,125</td>
-            <td>$70,080</td>
-            <td>4.67×</td>
-            <td>$327,550</td>
-            <td>5.83%</td>
-            <td>228.0</td>
-            <td>113.8</td>
-            <td>117.1</td>
-          </tr>
-          <tr>
-            <td>2004</td>
-            <td>$218,150</td>
-            <td>$69,970</td>
-            <td class="highlight">5.18×</td>
-            <td>$362,257</td>
-            <td>5.84%</td>
-            <td>258.9</td>
-            <td>113.6</td>
-            <td>129.7</td>
-          </tr>
-          <tr>
-            <td>2005</td>
-            <td>$236,550</td>
-            <td>$71,060</td>
-            <td class="highlight">5.35×</td>
-            <td>$380,019</td>
-            <td>5.87%</td>
-            <td>280.7</td>
-            <td>115.4</td>
-            <td class="highlight">134.0</td>
-          </tr>
-          <tr>
-            <td>2006</td>
-            <td>$243,750</td>
-            <td>$71,850</td>
-            <td class="highlight">5.28×</td>
-            <td>$379,364</td>
-            <td>6.41%</td>
-            <td>289.2</td>
-            <td>116.7</td>
-            <td class="highlight">132.3</td>
-          </tr>
-          <tr>
-            <td>2007</td>
-            <td>$244,950</td>
-            <td>$73,010</td>
-            <td class="highlight">5.08×</td>
-            <td>$370,593</td>
-            <td>6.34%</td>
-            <td>290.7</td>
-            <td>118.6</td>
-            <td>127.2</td>
-          </tr>
-          <tr>
-            <td>2008</td>
-            <td>$229,550</td>
-            <td>$70,520</td>
-            <td>4.74×</td>
-            <td>$334,532</td>
-            <td>6.03%</td>
-            <td>272.4</td>
-            <td>114.5</td>
-            <td>118.9</td>
-          </tr>
-          <tr>
-            <td>2009</td>
-            <td>$215,650</td>
-            <td>$70,070</td>
-            <td>4.50×</td>
-            <td>$315,284</td>
-            <td>5.04%</td>
-            <td>255.9</td>
-            <td>113.8</td>
-            <td>112.8</td>
-          </tr>
-          <tr>
-            <td>2010</td>
-            <td>$222,700</td>
-            <td>$68,420</td>
-            <td>4.68×</td>
-            <td>$320,350</td>
-            <td>4.69%</td>
-            <td>264.3</td>
-            <td>111.1</td>
-            <td>117.3</td>
-          </tr>
-          <tr>
-            <td>2011</td>
-            <td>$224,900</td>
-            <td>$67,410</td>
-            <td>4.65×</td>
-            <td>$313,666</td>
-            <td>4.45%</td>
-            <td>266.9</td>
-            <td>109.5</td>
-            <td>116.6</td>
-          </tr>
-          <tr>
-            <td>2012</td>
-            <td>$244,400</td>
-            <td>$67,400</td>
-            <td>4.96×</td>
-            <td>$333,939</td>
-            <td>3.66%</td>
-            <td>290.0</td>
-            <td>109.5</td>
-            <td>124.2</td>
-          </tr>
-          <tr>
-            <td>2013</td>
-            <td>$266,225</td>
-            <td>$69,950</td>
-            <td class="highlight">5.12×</td>
-            <td>$358,504</td>
-            <td>3.98%</td>
-            <td>315.9</td>
-            <td>113.6</td>
-            <td>128.4</td>
-          </tr>
-          <tr>
-            <td>2014</td>
-            <td>$285,775</td>
-            <td>$69,060</td>
-            <td class="highlight">5.48×</td>
-            <td>$378,713</td>
-            <td>4.17%</td>
-            <td>339.1</td>
-            <td>112.2</td>
-            <td class="highlight">137.4</td>
-          </tr>
-          <tr>
-            <td>2015</td>
-            <td>$294,150</td>
-            <td>$72,790</td>
-            <td class="highlight">5.35×</td>
-            <td>$389,340</td>
-            <td>3.85%</td>
-            <td>349.0</td>
-            <td>118.2</td>
-            <td class="highlight">134.0</td>
-          </tr>
-          <tr>
-            <td>2016</td>
-            <td>$305,125</td>
-            <td>$75,380</td>
-            <td class="highlight">5.29×</td>
-            <td>$398,813</td>
-            <td>3.65%</td>
-            <td>362.1</td>
-            <td>122.4</td>
-            <td class="highlight">132.6</td>
-          </tr>
-          <tr>
-            <td>2017</td>
-            <td>$322,425</td>
-            <td>$76,710</td>
-            <td class="highlight">5.38×</td>
-            <td>$412,629</td>
-            <td>3.99%</td>
-            <td>382.6</td>
-            <td>124.6</td>
-            <td class="highlight">134.8</td>
-          </tr>
-          <tr>
-            <td>2018</td>
-            <td>$325,275</td>
-            <td>$77,700</td>
-            <td class="highlight">5.23×</td>
-            <td>$406,364</td>
-            <td>4.54%</td>
-            <td>386.0</td>
-            <td>126.2</td>
-            <td class="highlight">131.1</td>
-          </tr>
-          <tr>
-            <td>2019</td>
-            <td>$320,250</td>
-            <td>$83,260</td>
-            <td>4.72×</td>
-            <td>$392,961</td>
-            <td>3.94%</td>
-            <td>380.0</td>
-            <td>135.2</td>
-            <td>118.3</td>
-          </tr>
-          <tr>
-            <td>2020</td>
-            <td>$328,150</td>
-            <td>$81,580</td>
-            <td>4.88×</td>
-            <td>$397,673</td>
-            <td>3.11%</td>
-            <td>389.4</td>
-            <td>132.5</td>
-            <td>122.2</td>
-          </tr>
-          <tr>
-            <td>2021</td>
-            <td>$383,000</td>
-            <td>$81,270</td>
-            <td class="highlight">5.46×</td>
-            <td>$443,389</td>
-            <td>2.96%</td>
-            <td>454.5</td>
-            <td>132.0</td>
-            <td class="highlight">136.7</td>
-          </tr>
-          <tr>
-            <td>2022</td>
-            <td>$432,950</td>
-            <td>$79,500</td>
-            <td class="highlight">5.84×</td>
-            <td>$464,127</td>
-            <td>5.34%</td>
-            <td>513.7</td>
-            <td>129.1</td>
-            <td class="highlight">146.3</td>
-          </tr>
-          <tr>
-            <td>2023</td>
-            <td>$426,525</td>
-            <td>$82,690</td>
-            <td class="highlight">5.31×</td>
-            <td>$439,116</td>
-            <td>6.81%</td>
-            <td>506.1</td>
-            <td>134.3</td>
-            <td class="highlight">133.1</td>
-          </tr>
-          <tr>
-            <td>2024</td>
-            <td>$418,975</td>
-            <td>$83,730</td>
-            <td class="highlight">5.00×</td>
-            <td>$418,975</td>
-            <td>6.72%</td>
-            <td>497.2</td>
-            <td>136.0</td>
-            <td>125.4</td>
-          </tr>
+          <tr><td>1985</td><td>$84,275</td><td>$61,570</td><td>3.99×</td><td>$245,696</td><td>12.43%</td><td>100.0</td><td>100.0</td><td>100.0</td></tr>
+          <tr><td>1986</td><td>$92,025</td><td>$63,850</td><td>4.12×</td><td>$263,174</td><td>10.19%</td><td>109.2</td><td>103.7</td><td>103.3</td></tr>
+          <tr><td>1987</td><td>$104,700</td><td>$64,650</td><td>4.47×</td><td>$289,078</td><td>10.21%</td><td>124.2</td><td>105.0</td><td>112.1</td></tr>
+          <tr><td>1988</td><td>$112,225</td><td>$65,130</td><td>4.57×</td><td>$297,652</td><td>10.34%</td><td>133.2</td><td>105.8</td><td>114.5</td></tr>
+          <tr><td>1989</td><td>$120,425</td><td>$66,240</td><td>4.60×</td><td>$304,796</td><td>10.32%</td><td>142.9</td><td>107.6</td><td>115.3</td></tr>
+          <tr><td>1990</td><td>$122,300</td><td>$65,440</td><td>4.49×</td><td>$293,631</td><td>10.13%</td><td>145.1</td><td>106.3</td><td>112.4</td></tr>
+          <tr><td>1991</td><td>$119,975</td><td>$63,530</td><td>4.35×</td><td>$276,395</td><td>9.25%</td><td>142.4</td><td>103.2</td><td>109.0</td></tr>
+          <tr><td>1992</td><td>$121,375</td><td>$63,010</td><td>4.31×</td><td>$271,368</td><td>8.39%</td><td>144.0</td><td>102.3</td><td>107.9</td></tr>
+          <tr><td>1993</td><td>$126,500</td><td>$62,700</td><td>4.38×</td><td>$274,669</td><td>7.31%</td><td>150.1</td><td>101.8</td><td>109.8</td></tr>
+          <tr><td>1994</td><td>$130,425</td><td>$63,370</td><td>4.36×</td><td>$276,027</td><td>8.38%</td><td>154.8</td><td>102.9</td><td>109.2</td></tr>
+          <tr><td>1995</td><td>$133,475</td><td>$65,380</td><td>4.20×</td><td>$274,774</td><td>7.93%</td><td>158.4</td><td>106.2</td><td>105.3</td></tr>
+          <tr><td>1996</td><td>$140,250</td><td>$66,340</td><td>4.23×</td><td>$280,484</td><td>7.81%</td><td>166.4</td><td>107.7</td><td>106.0</td></tr>
+          <tr><td>1997</td><td>$145,000</td><td>$67,720</td><td>4.18×</td><td>$283,359</td><td>7.60%</td><td>172.1</td><td>110.0</td><td>104.9</td></tr>
+          <tr><td>1998</td><td>$151,925</td><td>$70,200</td><td>4.17×</td><td>$292,370</td><td>6.94%</td><td>180.3</td><td>114.0</td><td>104.4</td></tr>
+          <tr><td>1999</td><td>$160,125</td><td>$71,980</td><td>4.19×</td><td>$301,537</td><td>7.44%</td><td>190.0</td><td>116.9</td><td>105.0</td></tr>
+          <tr><td>2000</td><td>$167,550</td><td>$71,790</td><td>4.25×</td><td>$305,241</td><td>8.05%</td><td>198.8</td><td>116.6</td><td>106.5</td></tr>
+          <tr><td>2001</td><td>$173,100</td><td>$70,610</td><td>4.34×</td><td>$306,713</td><td>6.97%</td><td>205.4</td><td>114.7</td><td>108.9</td></tr>
+          <tr><td>2002</td><td>$186,025</td><td>$70,040</td><td>4.63×</td><td>$324,438</td><td>6.54%</td><td>220.7</td><td>113.8</td><td>116.1</td></tr>
+          <tr><td>2003</td><td>$192,125</td><td>$70,080</td><td>4.67×</td><td>$327,550</td><td>5.83%</td><td>228.0</td><td>113.8</td><td>117.1</td></tr>
+          <tr><td>2004</td><td>$218,150</td><td>$69,970</td><td class="highlight">5.18×</td><td>$362,257</td><td>5.84%</td><td>258.9</td><td>113.6</td><td>129.7</td></tr>
+          <tr><td>2005</td><td>$236,550</td><td>$71,060</td><td class="highlight">5.35×</td><td>$380,019</td><td>5.87%</td><td>280.7</td><td>115.4</td><td class="highlight">134.0</td></tr>
+          <tr><td>2006</td><td>$243,750</td><td>$71,850</td><td class="highlight">5.28×</td><td>$379,364</td><td>6.41%</td><td>289.2</td><td>116.7</td><td class="highlight">132.3</td></tr>
+          <tr><td>2007</td><td>$244,950</td><td>$73,010</td><td class="highlight">5.08×</td><td>$370,593</td><td>6.34%</td><td>290.7</td><td>118.6</td><td>127.2</td></tr>
+          <tr><td>2008</td><td>$229,550</td><td>$70,520</td><td>4.74×</td><td>$334,532</td><td>6.03%</td><td>272.4</td><td>114.5</td><td>118.9</td></tr>
+          <tr><td>2009</td><td>$215,650</td><td>$70,070</td><td>4.50×</td><td>$315,284</td><td>5.04%</td><td>255.9</td><td>113.8</td><td>112.8</td></tr>
+          <tr><td>2010</td><td>$222,700</td><td>$68,420</td><td>4.68×</td><td>$320,350</td><td>4.69%</td><td>264.3</td><td>111.1</td><td>117.3</td></tr>
+          <tr><td>2011</td><td>$224,900</td><td>$67,410</td><td>4.65×</td><td>$313,666</td><td>4.45%</td><td>266.9</td><td>109.5</td><td>116.6</td></tr>
+          <tr><td>2012</td><td>$244,400</td><td>$67,400</td><td>4.96×</td><td>$333,939</td><td>3.66%</td><td>290.0</td><td>109.5</td><td>124.2</td></tr>
+          <tr><td>2013</td><td>$266,225</td><td>$69,950</td><td class="highlight">5.12×</td><td>$358,504</td><td>3.98%</td><td>315.9</td><td>113.6</td><td>128.4</td></tr>
+          <tr><td>2014</td><td>$285,775</td><td>$69,060</td><td class="highlight">5.48×</td><td>$378,713</td><td>4.17%</td><td>339.1</td><td>112.2</td><td class="highlight">137.4</td></tr>
+          <tr><td>2015</td><td>$294,150</td><td>$72,790</td><td class="highlight">5.35×</td><td>$389,340</td><td>3.85%</td><td>349.0</td><td>118.2</td><td class="highlight">134.0</td></tr>
+          <tr><td>2016</td><td>$305,125</td><td>$75,380</td><td class="highlight">5.29×</td><td>$398,813</td><td>3.65%</td><td>362.1</td><td>122.4</td><td class="highlight">132.6</td></tr>
+          <tr><td>2017</td><td>$322,425</td><td>$76,710</td><td class="highlight">5.38×</td><td>$412,629</td><td>3.99%</td><td>382.6</td><td>124.6</td><td class="highlight">134.8</td></tr>
+          <tr><td>2018</td><td>$325,275</td><td>$77,700</td><td class="highlight">5.23×</td><td>$406,364</td><td>4.54%</td><td>386.0</td><td>126.2</td><td class="highlight">131.1</td></tr>
+          <tr><td>2019</td><td>$320,250</td><td>$83,260</td><td>4.72×</td><td>$392,961</td><td>3.94%</td><td>380.0</td><td>135.2</td><td>118.3</td></tr>
+          <tr><td>2020</td><td>$328,150</td><td>$81,580</td><td>4.88×</td><td>$397,673</td><td>3.11%</td><td>389.4</td><td>132.5</td><td>122.2</td></tr>
+          <tr><td>2021</td><td>$383,000</td><td>$81,270</td><td class="highlight">5.46×</td><td>$443,389</td><td>2.96%</td><td>454.5</td><td>132.0</td><td class="highlight">136.7</td></tr>
+          <tr><td>2022</td><td>$432,950</td><td>$79,500</td><td class="highlight">5.84×</td><td>$464,127</td><td>5.34%</td><td>513.7</td><td>129.1</td><td class="highlight">146.3</td></tr>
+          <tr><td>2023</td><td>$426,525</td><td>$82,690</td><td class="highlight">5.31×</td><td>$439,116</td><td>6.81%</td><td>506.1</td><td>134.3</td><td class="highlight">133.1</td></tr>
+          <tr><td>2024</td><td>$418,975</td><td>$83,730</td><td class="highlight">5.00×</td><td>$418,975</td><td>6.72%</td><td>497.2</td><td>136.0</td><td>125.4</td></tr>
         </tbody>
       </table>
     </div>
